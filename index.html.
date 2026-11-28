@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071d35">
+  <title>Ruta Azul | Transporte privado</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #071d35;
+      color: white;
+    }
+    header {
+      padding: 28px 20px;
+      text-align: center;
+      background: #0b2c50;
+    }
+    header h1 { margin: 0; font-size: 32px; }
+    header p { color: #b9d5ee; }
+    main {
+      max-width: 500px;
+      margin: 25px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      color: #102943;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    h2 { margin-top: 0; }
+    label {
+      display: block;
+      margin: 15px 0 6px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      border: 0;
+      border-radius: 9px;
+      background: #087bd3;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    #resultado {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #e8f4ff;
+      color: #102943;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #b9d5ee;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚘 RUTA AZUL</h1>
+    <p>Transporte privado · Viaja con comodidad</p>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2>Solicitar un viaje</h2>
+      <p>Completa tus datos para preparar tu solicitud.</p>
+
+      <form id="viaje">
+        <label>Nombre y apellido</label>
+        <input id="nombre" type="text" required placeholder="Tu nombre completo">
+
+        <label>Teléfono / WhatsApp</label>
+        <input id="telefono" type="tel" required placeholder="Tu número de teléfono">
+
+        <label>¿Dónde te recogemos?</label>
+        <input id="origen" required placeholder="Lugar de recogida">
+
+        <label>¿A dónde te diriges?</label>
+        <input id="destino" required placeholder="Destino">
+
+        <label>Pasajeros</label>
+        <select id="pasajeros">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+        </select>
+
+        <label>Tipo de viaje</label>
+        <select id="tipo">
+          <option>Inmediato</option>
+          <option>Programado</option>
+        </select>
+
+        <label>Forma de pago</label>
+        <select id="pago">
+          <option>Efectivo</option>
+          <option>Transferencia</option>
+        </select>
+
+        <button type="submit">Preparar solicitud</button>
+      </form>
+
+      <div id="resultado"></div>
+    </div>
+  </main>
+
+  <footer>Ruta Azul · Transporte privado</footer>
+
+  <script>
+    document.getElementById("viaje").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const datos = {
+        nombre: document.getElementById("nombre").value,
+        telefono: document.getElementById("telefono").value,
+        origen: document.getElementById("origen").value,
+        destino: document.getElementById("destino").value,
+        pasajeros: document.getElementById("pasajeros").value,
+        tipo: document.getElementById("tipo").value,
+        pago: document.getElementById("pago").value
+      };
+
+      const resultado = document.getElementById("resultado");
+      resultado.style.display = "block";
+      resultado.innerHTML =
+        "<strong>Solicitud preparada</strong><br><br>" +
+        "Nombre: " + datos.nombre + "<br>" +
+        "Teléfono: " + datos.telefono + "<br>" +
+        "Recogida: " + datos.origen + "<br>" +
+        "Destino: " + datos.destino + "<br>" +
+        "Pasajeros: " + datos.pasajeros + "<br>" +
+        "Viaje: " + datos.tipo + "<br>" +
+        "Pago: " + datos.pago + "<br><br>" +
+        "Esta versión todavía no envía ni guarda reservas.";
+    });
+  </script>
+</body>
+</html>
