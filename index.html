@@ -1,1 +1,94 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#1457d9"/><meta name="description" content="Reserva transporte privado"/><link rel="manifest" href="/manifest.webmanifest"/><title>Ruta Azul | Transporte privado</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0756a8">
+<meta name="description" content="Ruta Azul - transporte privado">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Ruta Azul | Transporte privado</title>
+<style>
+:root{--blue:#0756a8;--deep:#06366c;--sky:#eaf4ff;--ink:#10233d;--muted:#64748b;--line:#dbe5f0}
+*{box-sizing:border-box}body{margin:0;background:#f4f8fc;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(130deg,#06366c,#0877d6);color:white;padding:22px 18px 28px;border-radius:0 0 25px 25px}
+.top{max-width:850px;margin:auto;display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:24px;font-weight:900}
+h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#dbeafe;font-size:13px}
+main{max-width:850px;margin:18px auto;padding:0 14px 35px}.notice{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 15px;font-size:13px;color:#53657b;margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 5px 20px #17395c0a}
+h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#42536a;margin:0 0 6px}
+input,select{width:100%;border:1px solid #cbd8e6;border-radius:12px;padding:13px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);min-width:0}
+.field{margin-bottom:12px}.full{grid-column:1/-1}
+#map{height:270px;border-radius:15px;overflow:hidden;background:#e4edf7}
+.hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:12px;padding:13px 16px;background:var(--blue);color:white;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:#eaf3fc;color:var(--blue);border:1px solid #cfe2f7}
+button:disabled{opacity:.45}
+.quote{background:#eff6ff;border:1px solid #cfe2ff;border-radius:15px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.quote strong{font-size:22px;color:var(--deep)}
+small{color:var(--muted)}
+#status{font-size:13px;margin-top:10px;color:#9a3412}
+footer{text-align:center;color:#718096;font-size:12px;padding:8px 0 20px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}main{margin-top:13px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo">R</div><div><h1>Ruta Azul</h1><p>Transporte privado · Santo Domingo y viajes interurbanos</p></div></div></header>
+<main>
+<div class="notice"><b>Bienvenido a Ruta Azul.</b> Completa tus datos y los detalles del viaje. El conductor confirmará la disponibilidad y el precio definitivo.</div>
+<section class="panel">
+<h2>1. Tus datos</h2>
+<div class="grid">
+<div class="field"><label for="name">Nombre y apellido *</label><input id="name" autocomplete="name" placeholder="Tu nombre completo" required></div>
+<div class="field"><label for="phone">Teléfono con WhatsApp *</label><input id="phone" type="tel" autocomplete="tel" placeholder="+1 809 000 0000" required></div>
+</div>
+</section>
+<section class="panel">
+<h2>2. Tu recorrido</h2>
+<div class="grid">
+<div class="field"><label for="origin">Punto de partida *</label><input id="origin" placeholder="Escribe o selecciona en el mapa"></div>
+<div class="field"><label for="destination">Destino *</label><input id="destination" placeholder="Escribe o selecciona en el mapa"></div>
+</div>
+<div id="map" aria-label="Mapa para seleccionar origen y destino"></div>
+<div class="actions"><button class="secondary" id="gps">Usar mi ubicación</button><button class="secondary" id="pickOrigin">Elegir origen en mapa</button><button class="secondary" id="pickDest">Elegir destino en mapa</button></div>
+<div class="hint">Puedes tocar el mapa para colocar el punto seleccionado. La búsqueda por nombre de establecimiento y la navegación avanzada se habilitarán en la versión conectada.</div>
+</section>
+<section class="panel">
+<h2>3. Detalles del viaje</h2>
+<div class="grid">
+<div class="field"><label for="passengers">Pasajeros</label><select id="passengers"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div class="field"><label for="when">Tipo de viaje</label><select id="when"><option value="now">Lo antes posible</option><option value="later">Reservar para después</option></select></div>
+<div class="field full" id="schedule" hidden><label for="datetime">Fecha y hora</label><input id="datetime" type="datetime-local"></div>
+<div class="field full"><label for="payment">Método de pago</label><select id="payment"><option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option></select></div>
+</div>
+<div class="quote"><div><b>Estimación inicial</b><br><small>El conductor confirmará el importe final.</small></div><strong id="price">Pendiente</strong></div>
+<div id="status" role="status">Esta es una versión inicial de presentación. Aún no envía ni guarda solicitudes en un servidor.</div>
+<button id="request" style="width:100%;margin-top:14px" disabled>Solicitar viaje</button>
+</section>
+<footer>Ruta Azul · Transporte privado</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const map=L.map('map').setView([18.4861,-69.9312],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let mode='origin', origin=null,destination=null, a=null,b=null, km=null, minutes=null, route=null;
+function marker(which,latlng){if(which==='origin'){origin=latlng;if(a)map.removeLayer(a);a=L.marker(latlng).addTo(map).bindPopup('Origen').openPopup()}else{destination=latlng;if(b)map.removeLayer(b);b=L.marker(latlng).addTo(map).bindPopup('Destino').openPopup()} updateRoute()}
+map.on('click',e=>marker(mode,e.latlng));
+document.getElementById('pickOrigin').onclick=()=>{mode='origin';document.getElementById('status').textContent='Toca el mapa para elegir el origen.'};
+document.getElementById('pickDest').onclick=()=>{mode='destination';document.getElementById('status').textContent='Toca el mapa para elegir el destino.'};
+document.getElementById('gps').onclick=()=>{if(!navigator.geolocation){alert('Tu navegador no permite ubicación.');return}navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);marker('origin',ll);map.setView(ll,15)},()=>alert('No se pudo obtener tu ubicación. Revisa los permisos de Safari.'),{enableHighAccuracy:true,timeout:12000})};
+async function updateRoute(){
+ if(!origin||!destination)return;
+ const url=`https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${destination.lng},${destination.lat}?overview=full&geometries=geojson`;
+ try{const r=await fetch(url);const j=await r.json();if(!j.routes?.length)throw Error();const rt=j.routes[0];km=rt.distance/1000;minutes=rt.duration/60;if(route)map.removeLayer(route);route=L.geoJSON(rt.geometry,{style:{color:'#0877d6',weight:5}}).addTo(map);map.fitBounds(route.getBounds(),{padding:[25,25]});document.getElementById('price').textContent='RD$ '+Math.round(Math.max(km<=3?150:km<=5?200:0,km*30+minutes*10)).toLocaleString('es-DO');document.getElementById('status').textContent=`Ruta estimada: ${km.toFixed(1)} km · ${Math.round(minutes)} min. Precio no definitivo; faltan validaciones de peajes, tráfico y zonas aeroportuarias.`}
+ catch(e){document.getElementById('status').textContent='No se pudo calcular la ruta. El servicio de mapa de demostración puede no estar disponible.'}
+}
+document.getElementById('when').onchange=e=>document.getElementById('schedule').hidden=e.target.value!=='later';
+function valid(){return document.getElementById('name').value.trim()&&document.getElementById('phone').value.trim()&&document.getElementById('origin').value.trim()&&document.getElementById('destination').value.trim()&&origin&&destination}
+['name','phone','origin','destination'].forEach(id=>document.getElementById(id).addEventListener('input',()=>document.getElementById('request').disabled=!valid()));
+document.getElementById('request').onclick=()=>alert('La publicación de esta vista no activa todavía las reservas. Hay que conectar el servidor seguro de Ruta Azul antes de recibir solicitudes reales.');
+</script>
+</body></html>
